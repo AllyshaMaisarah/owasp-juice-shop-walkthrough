@@ -1,17 +1,109 @@
-# LAB 4: Active Activity OWASP Juice Shop Penetration Testing
+# Lab 4: Active Activity - OWASP Juice Shop Penetration Testing Report
 
-## Introduction
-This project documents a hands-on web application penetration testing exercise conducted against OWASP Juice Shop, an intentionally vulnerable application built for security training, awareness demos, and CTF-style practice. The goal of this lab was to identify and exploit common web application vulnerabilities, including Cross-Site Scripting (XSS), SQL Injection, weak credentials, and broken authentication, to understand how these flaws arise and how they can be mitigated in real-world systems.
-
-## Target Setup (Victim)
-- **Application:** OWASP Juice Shop
-- **URL:** [https://juice-shop.herokuapp.com](https://juice-shop.herokuapp.com)
-- **Description:** OWASP Juice Shop is an intentionally insecure web application used for security training, awareness demos, and CTF-style practice. For this lab, the publicly hosted Heroku instance of Juice Shop was used as the target.
-
-## Own Host Setup (Attacker)
-- **Machine:** Local attacker workstation
-- **Browser:** Used as the primary attack tool (manual URL manipulation, DevTools, login forms)
-- **Method:** All attacks were performed manually through the browser address bar and application UI against the hosted Heroku target, no external scanning or automated exploitation tools were required.
+* **Name:** Allysha Maisarah Binti Zakaria
+* **ID:** 52215226181
+* **Group / Class:** L01-B01
+* **Target Application:** OWASP Juice Shop (`http://localhost:3000`)
 
 ---
-*Lab completed as part of a web application security / penetration testing course exercise.*
+
+## Executive Summary
+
+This report highlights the details of security testing done on **OWASP Juice Shop** that is being hosted on a local machine. Four web application vulnerabilities have been successfully exploited in this exercise using various techniques such as DOM-based XSS attack, weak default credentials, SQLi Authentication bypass, and targeted account takeover through information disclosure & SQLi.
+
+| Finding # | Vulnerability Name | Target Vector | Impact |
+| :--- | :--- | :--- | :--- |
+| **1** | DOM Cross-Site Scripting (DOM XSS) | Search Bar (`/#/search?q=`) | Arbitrary JavaScript execution in victim's browser |
+| **2** | Weak Password / Default Credentials | Login Form (`admin@juice-sh.op`) | Full administrative account compromise |
+| **3** | SQL Injection Authentication Bypass | Login Form (`' OR true --`) | Authentication bypass to Administrator account |
+| **4** | Broken Authentication & Info Disclosure | About Us Page & Login Form | Targeted takeover of user `bender@juice-sh.op` |
+
+---
+
+## Detailed Findings & Exploitation Steps
+
+### Finding 1: DOM Cross-Site Scripting (DOM XSS)
+
+* **Description:** DOM-based Cross-Site Scripting occurs when an application contains client-side JavaScript that processes data from an untrusted source (in this case, the URL search parameter) in an unsafe way, usually by writing the data directly back to the Document Object Model (DOM). .
+* **Vulnerability Details:** The search query parameter `q` is reflected directly into the page's search results header without proper input sanitization or context-aware encoding, allowing raw HTML and script tags to execute.
+
+#### Steps to Reproduce:
+1. Navigate to the application (`http://localhost:3000`) and input a test string (e.g., `bye`) into the search bar to observe how the query reflects in the URL:
+   ```text
+   http://localhost:3000/#/search?q=bye
+   ```
+2. Craft an XSS payload using an `<iframe>` element with a `javascript:` URI:
+   ```html
+   <iframe src="javascript:alert(`xss`)">
+   ```
+3. URL-encode the payload and append it to the search parameter in the browser's address bar:
+   ```text
+   http://localhost:3000/#/search?q=%3Ciframe%20src%3D%22javascript:alert(%60xss%60)%22%3E
+   ```
+4. **Result:** The browser renders the iframe, triggers a JavaScript alert popup displaying `xss`, and completes the DOM XSS challenge.
+
+---
+
+### Finding 2: Weak Password / Default Credentials
+
+* **Description:** Administrative or default accounts configured with weak, easily guessable dictionary passwords expose applications to trivial unauthorized access.
+* **Vulnerability Details:** The primary administrator account (`admin@juice-sh.op`) uses the weak password `admin123`.
+
+#### Steps to Reproduce:
+1. Navigate to the Login page (`http://localhost:3000/#/login`).
+2. Enter the administrator email address: `admin@juice-sh.op`
+3. Enter the weak password: `admin123`
+4. Click **Log in**.
+5. **Result:** Successful authentication as `admin@juice-sh.op`, granting full administrative privileges.
+
+---
+
+### Finding 3: Admin Section (SQL Injection Authentication Bypass)
+
+* **Description:** SQL Injection (SQLi) occurs when user-supplied input is concatenated directly into database queries without parameterization, allowing an attacker to alter the query's boolean logic.
+* **Vulnerability Details:** The login form's email field is vulnerable to SQL injection. Injecting `' OR true --` forces the backend query to evaluate as `TRUE` and comments out the password check, logging in as the first user in the database table (the administrator).
+
+#### Steps to Reproduce:
+1. Navigate to the Login page (`http://localhost:3000/#/login`).
+2. In the **Email** field, enter the SQL injection payload:
+   ```sql
+   ' OR true --
+   ```
+3. Enter any arbitrary character (e.g., `;`) in the **Password** field.
+4. Click **Log in**.
+5. **Result:** Authentication is bypassed, logging directly into the `admin@juice-sh.op` account.
+
+---
+
+### Finding 4: Account Takeover (`bender@juice-sh.op`)
+
+* **Description:** Exposing sensitive user identifiers in public-facing sections combined with SQL injection enables targeted account takeovers.
+* **Vulnerability Details:** The customer feedback carousel on the **About Us** page leaks a partially masked email (`***der@juice-sh.op`), identifying the user `bender@juice-sh.op`. Using a SQL comment injection (`'--`) bypasses password verification specifically for Bender's account.
+
+#### Steps to Reproduce:
+1. Inspect the **About Us** page (`/#/about`) under **Customer Feedback** to identify the user handle `***der@juice-sh.op` (`bender@juice-sh.op`).
+2. Navigate to the Login page (`http://localhost:3000/#/login`).
+3. Enter Bender's email followed by a single quote and SQL comment in the **Email** field:
+   ```sql
+   bender@juice-sh.op'--
+   ```
+4. Enter any dummy password (e.g., `xbskk`) and click **Log in**.
+5. **Result:** The Account dropdown confirms successful authentication as `bender@juice-sh.op`.
+
+---
+
+## Limitations & Analysis
+
+* **Scope:** Testing was strictly confined to a locally hosted OWASP Juice Shop training environment; no external or production infrastructure was targeted.
+* **Manual Testing Only:** All exploitation was conducted manually via browser UI interaction without automated vulnerability scanners or intercepting proxies (e.g., Burp Suite, OWASP ZAP).
+* **Intentionally Vulnerable Target:** OWASP Juice Shop is designed with deliberate security flaws for educational practice.
+* **Root Cause Commonality:** Findings 2 through 4 stem from insufficient input validation/sanitization and weak authentication controls. In a production environment, DOM XSS can lead to session hijacking, while SQL injection and weak credentials result in complete administrative compromise.
+
+---
+
+## Security Recommendations
+
+1. **Context-Aware Output Encoding:** Sanitize and encode all user-supplied input before rendering it in the DOM to mitigate XSS attacks.
+2. **Parameterized Queries (Prepared Statements):** Never concatenate raw user input into SQL statements; use parameterized queries to eliminate SQL injection.
+3. **Strong Password Policies & MFA:** Enforce password complexity requirements, disallow default credentials, and implement account lockout or rate-limiting mechanisms.
+4. **Minimize Information Disclosure:** Mask or omit internal user email addresses and sensitive hints from public-facing pages such as customer reviews.
