@@ -115,7 +115,7 @@ This report highlights the details of security testing done on **OWASP Juice Sho
 
 #### Steps to Reproduce:
 1. With Burp Proxy intercepting, submit the login form using the admin email (`admin@juice-sh.op`) and a dummy password (`Test`).
-   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture11.png)
+![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture11.png)
 2. Burp captures the `POST /rest/user/login` request, and the server responds with `401 Unauthorized` and the message `"Invalid email or password."`
    ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture12.png)
 3. Forward the captured request to **Intruder** (`Ctrl+I`) in order to start a brute-forcing attempt.
