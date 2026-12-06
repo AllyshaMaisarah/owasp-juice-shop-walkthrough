@@ -115,19 +115,19 @@ This report highlights the details of security testing done on **OWASP Juice Sho
 
 #### Steps to Reproduce:
 1. With Burp Proxy intercepting, submit the login form using the admin email (`admin@juice-sh.op`) and a dummy password (`Test`).
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture11.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture11.png)
 2. Burp captures the `POST /rest/user/login` request, and the server responds with `401 Unauthorized` and the message `"Invalid email or password."`
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture12.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture12.png)
 3. Forward the captured request to **Intruder** (`Ctrl+I`) in order to start a brute-forcing attempt.
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture13.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture13.png)
 4. Configure a **Sniper** attack on the password field by placing one marker (`§`) around the password value (`{"email":"admin@juice-sh.op","password":"§Test§"}`).
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture14.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture14.png)
 5. Under **Payloads**, choose **Simple list** and load a common-passwords wordlist found on GitHub.
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture15.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture15.png)
 6. Start the attack and sort the results by **Status code** and **Length**. Every incorrect password returns `401` with a short response (`417`), while one payload (`admin123`) returns `200 OK` with a noticeably longer response (`1174`) containing an authentication token (JWT).
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture16.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture16.png)
 7. Log in through the browser using `admin@juice-sh.op` / `admin123`. Juice Shop shows the `"challenge solved"` notification.
-   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture17.jpg)
+   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture17.png)
 8. **Result:** The administrator password is recovered as `admin123`, giving full control of the admin account.
 ---
 
