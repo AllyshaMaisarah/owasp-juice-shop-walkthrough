@@ -133,10 +133,10 @@ This report highlights the details of security testing done on **OWASP Juice Sho
 
 ## Limitations & Analysis
 
-* **Scope:** Testing was strictly confined to a locally hosted OWASP Juice Shop training environment, no external or production infrastructure was targeted.
-* **Manual Testing Only:** All exploitation was conducted manually via browser UI interaction without automated vulnerability scanners or intercepting proxies (e.g. Burp Suite, OWASP ZAP).
-* **Intentionally Vulnerable Target:** OWASP Juice Shop is designed with deliberate security flaws for educational practice.
-* **Root Cause Commonality:** Findings 2 through 4 stem from insufficient input validation/sanitization and weak authentication controls. In a production environment, DOM XSS can lead to session hijacking, while SQL injection and weak credentials result in complete administrative compromise.
+- **Scope:** Testing was strictly confined to a locally hosted OWASP Juice Shop training environment, no external or production infrastructure was targeted.
+- **Testing Methodology:** Findings 1 through 4 were conducted manually via browser UI interaction, while Finding 5 utilized Burp Suite Proxy and Intruder to perform a dictionary-based credential brute-force attack.
+- **Intentionally Vulnerable Target:** OWASP Juice Shop is designed with deliberate security flaws for educational practice.
+- **Root Cause Commonality:** Findings 2 through 5 stem from insufficient input validation/sanitization, lack of rate limiting, and weak authentication controls. In a production environment, DOM XSS can lead to session hijacking, while SQL injection, weak credentials, and unthrottled login endpoints result in complete administrative compromise.
 
 ---
 
