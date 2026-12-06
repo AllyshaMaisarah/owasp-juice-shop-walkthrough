@@ -125,7 +125,7 @@ This report highlights the details of security testing done on **OWASP Juice Sho
 5. Under **Payloads**, choose **Simple list** and load a common-passwords wordlist found on GitHub.
    ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture15.png)
 6. Start the attack and sort the results by **Status code** and **Length**. Every incorrect password returns `401` with a short response (`417`), while one payload (`admin123`) returns `200 OK` with a noticeably longer response (`1174`) containing an authentication token (JWT).
-   ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture16.png)
+![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture16.png)
 7. Log in through the browser using `admin@juice-sh.op` / `admin123`. Juice Shop shows the `"challenge solved"` notification.
    ![image alt](https://github.com/AllyshaMaisarah/owasp-juice-shop-walkthrough/blob/683eb46ed27e022133a7ba88829cb667adf53de2/Picture17.png)
 8. **Result:** The administrator password is recovered as `admin123`, giving full control of the admin account.
