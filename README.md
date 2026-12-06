@@ -17,6 +17,7 @@ This report highlights the details of security testing done on **OWASP Juice Sho
 | **2** | Weak Password / Default Credentials | Login Form (`admin@juice-sh.op`) | Full administrative account compromise |
 | **3** | SQL Injection Authentication Bypass | Login Form (`' OR true --`) | Authentication bypass to Administrator account |
 | **4** | Broken Authentication & Info Disclosure | About Us Page & Login Form | Targeted takeover of user `bender@juice-sh.op` |
+| **5** | Password Strength (Broken Authentication) | Login API (`/rest/user/login`) | Administrator password recovered (`admin123`) via brute force |
 
 ---
 
@@ -107,6 +108,27 @@ This report highlights the details of security testing done on **OWASP Juice Sho
 
 ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/b4cde06f16be56f9eb8a32c8a9133b744ae79e9d/Picture10.jpg)
 
+### Finding 5: Password Strength (Broken Authentication)
+
+- **Description:** The admin's email address, `admin@juice-sh.op`, is publicly visible as the author of a product review in the shop, and the login endpoint lacks brute-force protection or rate limiting.
+- **Vulnerability Details:** By intercepting the `POST /rest/user/login` request with Burp Suite and running a Sniper Intruder attack with a common-passwords wordlist, the weak administrator password (`admin123`) can be recovered without SQL injection.
+
+#### Steps to Reproduce:
+1. With Burp Proxy intercepting, submit the login form using the admin email (`admin@juice-sh.op`) and a dummy password (`Test`).
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture11.jpg)
+2. Burp captures the `POST /rest/user/login` request, and the server responds with `401 Unauthorized` and the message `"Invalid email or password."`
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture12.jpg)
+3. Forward the captured request to **Intruder** (`Ctrl+I`) in order to start a brute-forcing attempt.
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture13.jpg)
+4. Configure a **Sniper** attack on the password field by placing one marker (`§`) around the password value (`{"email":"admin@juice-sh.op","password":"§Test§"}`).
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture14.jpg)
+5. Under **Payloads**, choose **Simple list** and load a common-passwords wordlist found on GitHub.
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture15.jpg)
+6. Start the attack and sort the results by **Status code** and **Length**. Every incorrect password returns `401` with a short response (`417`), while one payload (`admin123`) returns `200 OK` with a noticeably longer response (`1174`) containing an authentication token (JWT).
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture16.jpg)
+7. Log in through the browser using `admin@juice-sh.op` / `admin123`. Juice Shop shows the `"challenge solved"` notification.
+   ![image alt](https://github.com/sharah02/owasp-juice-shop-walkthrough/blob/main/Picture17.jpg)
+8. **Result:** The administrator password is recovered as `admin123`, giving full control of the admin account.
 ---
 
 ## Limitations & Analysis
